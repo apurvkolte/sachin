@@ -2,7 +2,6 @@
 /**
  * Site-wide lightweight effects (one client component, ~1 KB):
  *  - Scroll reveal: elements with .reveal / .reveal-left / .reveal-right / .reveal-zoom animate in (IntersectionObserver), re-scanned on route change
- *  - Scroll progress bar at the top of the page
  *  - Spotlight: cards with .spot get a glow that follows the mouse (sets --mx / --my)
  * All effects respect prefers-reduced-motion via CSS.
  */
@@ -26,19 +25,8 @@ export function Effects() {
     return () => io.disconnect();
   }, [pathname]);
 
-  // Scroll progress + spotlight (global listeners, set up once)
+  // Spotlight (global listener, set up once). Scroll progress now lives in FloatingActions.
   useEffect(() => {
-    const bar = document.getElementById("scroll-progress");
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const h = document.documentElement.scrollHeight - window.innerHeight;
-        if (bar) bar.style.transform = `scaleX(${h > 0 ? window.scrollY / h : 0})`;
-        ticking = false;
-      });
-    };
     const onMove = (e: PointerEvent) => {
       const card = (e.target as HTMLElement).closest?.(".spot") as HTMLElement | null;
       if (!card) return;
@@ -46,11 +34,9 @@ export function Effects() {
       card.style.setProperty("--mx", `${e.clientX - r.left}px`);
       card.style.setProperty("--my", `${e.clientY - r.top}px`);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("pointermove", onMove); };
+    return () => window.removeEventListener("pointermove", onMove);
   }, []);
 
-  return <div id="scroll-progress" aria-hidden="true" />;
+  return null;
 }

@@ -51,7 +51,7 @@ scripts/generate-illustrations.py   regenerates the illustrations (edit colours 
 ## Animations (`components/ui/Effects.tsx` + `globals.css` section 15)
 - Scroll reveals: add `reveal`, `reveal-left`, `reveal-right` or `reveal-zoom` to any element.
 - `spot`: a card glow that follows the mouse.
-- Also included: a scroll progress bar, aurora hero backgrounds, a keyword strip, a timeline that draws itself on scroll, floating feature cards, button shine, and an animated CTA gradient.
+- Also included: a circular scroll-progress ring with percentage on the back-to-top button, aurora hero backgrounds, a keyword strip, a timeline that draws itself on scroll, floating feature cards, button shine, and an animated CTA gradient.
 - Every animation switches off automatically for visitors whose device is set to reduce motion.
 
 ## Common edits
