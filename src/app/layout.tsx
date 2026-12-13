@@ -48,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             Also adds .js so scroll animations only hide content when JS is running. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body>
+      <body suppressHydrationWarning>
         <Effects />
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
