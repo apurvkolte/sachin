@@ -4,7 +4,7 @@
  */
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { BlockRenderer, CtaBand, FaqList, PageHero, RelatedServices } from "@/components/sections/blocks";
+import { AreasServed, BlockRenderer, CtaBand, FaqList, PageHero, RelatedServices } from "@/components/sections/blocks";
 import { SERVICES, getService } from "@/data/services";
 import { breadcrumbSchema, buildMetadata, businessSchema, faqSchema, personSchema, serviceSchema, webPageSchema } from "@/lib/seo";
 
@@ -28,6 +28,9 @@ export default async function ServicePage({ params }: Props) {
   const s = getService(slug);
   if (!s) notFound();
   const path = `/${s.slug}`;
+  // keep alternating section backgrounds: areas section gets the opposite of the last block
+  const last = s.blocks[s.blocks.length - 1];
+  const lastBlockIsAlt = !!last && "alt" in last && !!last.alt;
 
   return (
     <>
@@ -41,8 +44,11 @@ export default async function ServicePage({ params }: Props) {
           ...(s.person ? [personSchema(path)] : []),
         ]}
       />
-      <PageHero crumb={s.name} kicker={s.kicker} title={s.h1} lead={s.lead} image={s.image} imageAlt={s.imageAlt} highlights={s.highlights} />
+      <PageHero crumb={s.name} kicker={s.kicker} title={s.h1} lead={s.lead} image={s.image} imageAlt={s.imageAlt} highlights={s.highlights} photo={s.heroPhoto} />
       {s.blocks.map((b, i) => <BlockRenderer key={i} block={b} />)}
+      {/* Same "Areas we serve – Local SEO across Pune and PCMC" section on every SEO page
+          (skipped only where the page already contains it, e.g. Local SEO) */}
+      {s.group === "seo" && !s.blocks.some((b) => b.type === "areas") && <AreasServed alt={!lastBlockIsAlt} />}
       <FaqList faqs={s.faqs} />
       <RelatedServices slugs={s.related} />
       <CtaBand />

@@ -5,7 +5,7 @@
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Button, Section, SectionHead } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
-import { Illustration } from "@/components/ui/Illustration";
+import { Avatar, Portrait } from "@/components/ui/Portrait";
 import { Stats } from "@/components/sections/Stats";
 import {
   CardGrid, Checklist, Comparison, CtaBand, PageHero, ServicesGrid, Steps, Testimonials,
@@ -59,12 +59,14 @@ export default function AboutPage() {
       {/* ───── Story ───── */}
       <Section>
         <div className="split split-media">
-          <div className="media story-media reveal-left">
-            <Illustration file="seo-services.svg" alt="Search results page showing a business ranking first" />
-            <div className="story-badge">
-              <span className="icon-tile tone-3"><Icon name="trending" size={20} /></span>
-              <span><b>100%</b><small>white-hat techniques</small></span>
-            </div>
+          <div className="reveal-left">
+            <Portrait
+              className="portrait-about"
+              badges={[
+                { icon: "award", value: `${SITE.yearsExperience}+ years`, label: "SEO experience" },
+                { icon: "shield", value: "100%", label: "white-hat techniques" },
+              ]}
+            />
           </div>
           <div className="prose reveal-right">
             <span className="kicker">Our story</span>
@@ -73,7 +75,7 @@ export default function AboutPage() {
             <p>In today&apos;s digital age, visibility is everything. Whether you&apos;re a startup, a local business or an established enterprise, our goal is to create strategies that bring not only traffic and rankings, but quality leads and conversions.</p>
             <p>With {SITE.yearsExperience}+ years of hands-on experience, we&apos;ve helped Pune businesses recover lost traffic, rank in local search, grow YouTube channels and launch websites that generate enquiries.</p>
             <div className="founder">
-              <span className="avatar tone-1">SL</span>
+              <Avatar size={58} className="founder-photo" />
               <span><b>Sachin Londhe</b><small>Founder &amp; SEO Consultant</small></span>
               <span className="sig" aria-hidden="true">Sachin</span>
             </div>

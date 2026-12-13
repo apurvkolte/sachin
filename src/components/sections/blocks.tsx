@@ -12,7 +12,8 @@ import type { CSSProperties } from "react";
 import { Section, SectionHead, RichText, Button } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { Illustration } from "@/components/ui/Illustration";
-import { SERVICES, getService } from "@/data/services";
+import { Avatar, Portrait } from "@/components/ui/Portrait";
+import { SERVICES, getService, PUNE_AREAS } from "@/data/services";
 import { TESTIMONIALS } from "@/data/home";
 import { SITE, whatsappLink } from "@/data/site";
 import type { Block, Faq, Item, Service } from "@/data/types";
@@ -25,6 +26,8 @@ export const tone = (i: number) => `tone-${(i % 6) + 1}`;
 /* ───────── Inner-page hero ───────── */
 export function PageHero(props: {
   crumb: string; kicker: string; title: string; lead: string; image: string; imageAlt: string; highlights?: string[];
+  /** show Sachin's photo instead of the illustration */
+  photo?: boolean;
 }) {
   return (
     <section className="hero hero-inner">
@@ -47,8 +50,18 @@ export function PageHero(props: {
             </ul>
           )}
         </div>
-        <div className="hero-art">
-          <Illustration file={props.image} alt={props.imageAlt} className="float-slow" />
+        <div className={`hero-art ${props.photo ? "hero-art-photo" : ""}`}>
+          {props.photo ? (
+            <Portrait
+              priority
+              badges={[
+                { icon: "award", value: `${SITE.yearsExperience}+ years`, label: "SEO experience" },
+                { icon: "globe", value: "400+", label: "websites optimised" },
+              ]}
+            />
+          ) : (
+            <Illustration file={props.image} alt={props.imageAlt} className="float-slow" />
+          )}
         </div>
       </div>
     </section>
@@ -356,7 +369,7 @@ export function ProfileBlock({ kicker, title, paragraphs, role, facts, showConta
       <aside className="profile-card spot reveal-right">
         <span className="profile-glow" aria-hidden="true" />
         <div className="profile-head">
-          <span className="profile-avatar" aria-hidden="true">SL</span>
+          <Avatar size={88} className="profile-avatar" />
           <div>
             <b>Sachin Londhe</b>
             <small>{role || "SEO Freelancer in Pune, Maharashtra, India"}</small>
@@ -401,6 +414,23 @@ export function Achievements({ stats, items, note }: { stats: { value: string; l
       {items && <div className="achieve-items"><CardGrid items={items} /></div>}
       {note && <p className="achieve-note reveal"><Icon name="alert" size={16} /> {note}</p>}
     </>
+  );
+}
+
+/* ───────── Areas we serve (location chips) – used on every page ───────── */
+export function AreasServed({
+  title = "Local SEO across Pune and PCMC",
+  intro = "We help businesses rank in local searches across Pune and Pimpri-Chinchwad, including:",
+  areas = PUNE_AREAS,
+  alt = true,
+}: { title?: string; intro?: string; areas?: string[]; alt?: boolean }) {
+  return (
+    <Section alt={alt}>
+      <SectionHead kicker="Areas we serve" title={title} intro={intro} />
+      <ul className="areas">
+        {areas.map((a, i) => <li key={a} className="reveal" style={stagger(i % 10)}><Icon name="pin" size={15} />{a}</li>)}
+      </ul>
+    </Section>
   );
 }
 
@@ -449,14 +479,7 @@ export function BlockRenderer({ block }: { block: Block }) {
         </Section>
       );
     case "areas":
-      return (
-        <Section alt={block.alt}>
-          <SectionHead kicker="Areas we serve" title={block.title} intro={block.intro} />
-          <ul className="areas">
-            {block.areas.map((a, i) => <li key={a} className="reveal" style={stagger(i % 10)}><Icon name="pin" size={15} />{a}</li>)}
-          </ul>
-        </Section>
-      );
+      return <AreasServed title={block.title} intro={block.intro} areas={block.areas} alt={block.alt} />;
     case "roi":
       return <Section alt={block.alt}><RoiCalculator /></Section>;
     case "profile":

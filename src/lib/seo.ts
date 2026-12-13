@@ -5,6 +5,7 @@
 import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import type { Faq } from "@/data/types";
+import sachinPhoto from "@/assets/sachin-londhe.jpg";
 
 export const absoluteUrl = (path = "/") => `${SITE.url}${path === "/" ? "" : path}`;
 
@@ -71,6 +72,7 @@ export function personSchema(path: string) {
     "@id": `${SITE.url}/#sachin-londhe`,
     name: "Sachin Londhe",
     jobTitle: "SEO Freelancer",
+    image: `${SITE.url}${sachinPhoto.src}`,
     url: absoluteUrl(path),
     email: `mailto:${SITE.email}`,
     telephone: SITE.phone,

@@ -57,6 +57,8 @@ export type Service = {
   related: string[];
   /** Add Person schema (for pages about Sachin himself) */
   person?: boolean;
+  /** Show Sachin's photo in the hero instead of the illustration */
+  heroPhoto?: boolean;
   /** Hide from the home-page services grid */
   hideOnHome?: boolean;
 };

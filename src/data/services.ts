@@ -8,6 +8,7 @@ import type { Service, Item } from "./types";
 export const PUNE_AREAS = [
   "Balewadi", "Baner", "Aundh", "Pashan", "Wakad", "Hinjewadi", "Kothrud", "Shivajinagar", "Viman Nagar", "Kharadi",
   "Hadapsar", "Magarpatta", "Kalyani Nagar", "Koregaon Park", "Camp", "Swargate", "Katraj", "Pimple Saudagar", "Pimpri", "Chinchwad",
+  "Karve Nagar", "Deccan", "Chakan", "Talegaon",
 ];
 export const PCMC_AREAS = [
   "Pimpri", "Chinchwad", "Wakad", "Hinjewadi", "Pimple Saudagar", "Pimple Nilakh", "Pimple Gurav", "Ravet", "Akurdi", "Nigdi",
@@ -291,12 +292,6 @@ export const SERVICES: Service[] = [
           "**IT companies** and software businesses", "**Home improvement** and repair services",
           "**Digital marketing agencies**", "**Local consultants** and freelancers",
         ],
-      },
-      // ── Areas
-      {
-        type: "areas", title: "Areas Served in Pune, Maharashtra", alt: true,
-        intro: "I provide Google Business Profile and local SEO assistance to businesses in Pune and surrounding areas. Businesses from other areas of Maharashtra can also discuss their requirements.",
-        areas: ["Baner", "Balewadi", "Hinjewadi", "Wakad", "Aundh", "Pimple Saudagar", "Kothrud", "Karve Nagar", "Deccan", "Shivajinagar", "Viman Nagar", "Kharadi", "Hadapsar", "Magarpatta", "Kalyani Nagar", "Koregaon Park", "Pimpri-Chinchwad", "Chakan", "Talegaon"],
       },
       // ── Contact
       {
@@ -594,6 +589,7 @@ export const SERVICES: Service[] = [
     areaServed: "Pune",
     hideOnHome: true,
     person: true,
+    heroPhoto: true,
     blocks: [
       // ── About me
       {
