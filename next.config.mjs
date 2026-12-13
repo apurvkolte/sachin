@@ -1,5 +1,3 @@
-import type { NextConfig } from "next";
-
 /**
  * Two deployment modes:
  *  - `npm run build`  → normal Next.js server build (Vercel, Node hosting). Security headers enabled.
@@ -14,7 +12,8 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   output: isStaticExport ? "export" : undefined,
   // Static hosts (Apache) serve /about-us/index.html for /about-us/ — trailing slash keeps URLs clean there.
   trailingSlash: isStaticExport,
