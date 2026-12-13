@@ -5,8 +5,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Logo } from "./Logo";
 
 export function Footer() {
-  const seo = SERVICES.slice(0, 6);
-  const web = SERVICES.slice(6);
+  const seo = SERVICES.filter((s) => s.group === "seo");
+  const web = SERVICES.filter((s) => s.group === "web");
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -33,6 +33,7 @@ export function Footer() {
             <li><Icon name="phone" size={18} /><a href={SITE.phoneHref}>{SITE.phone}</a></li>
             <li><Icon name="mail" size={18} /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
             <li><Icon name="clock" size={18} /><span>{SITE.hours}</span></li>
+            <li><Icon name="users" size={18} /><a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn – Sachin Londhe</a></li>
           </ul>
         </div>
       </div>

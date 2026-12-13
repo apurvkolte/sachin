@@ -1,4 +1,5 @@
 /** Home page */
+import Link from "next/link";
 import { Button, Section, SectionHead } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { Illustration } from "@/components/ui/Illustration";
@@ -6,10 +7,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Stats } from "@/components/sections/Stats";
 import { RoiCalculator } from "@/components/sections/RoiCalculator";
 import {
-  CardGrid, Checklist, CtaBand, FaqList, HeroBg, ServicesGrid, Steps, Testimonials, TrustStrip, tone,
+  CardGrid, Checklist, CtaBand, FaqList, HeroBg, ServicesGrid, Steps, Testimonials, tone,
 } from "@/components/sections/blocks";
 import { HOME_FAQS, HOME_PROCESS, STATS, VALUES } from "@/data/home";
-import { REVENUE_ITEMS, WHY_US } from "@/data/services";
+import { REVENUE_ITEMS, WHY_US, getService } from "@/data/services";
+import type { Service } from "@/data/types";
 import { SITE } from "@/data/site";
 import { buildMetadata, businessSchema, faqSchema, webPageSchema, websiteSchema } from "@/lib/seo";
 
@@ -52,7 +54,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      <TrustStrip />
 
       {/* ───── Stats ───── */}
       <div className="container stats-wrap"><Stats stats={STATS} /></div>
@@ -61,6 +62,22 @@ export default function HomePage() {
       <Section id="services">
         <SectionHead kicker="What we do" title="SEO and digital services for Pune businesses" intro="Everything you need to get found on Google and YouTube, convert visitors into enquiries and grow steadily – under one roof." center />
         <ServicesGrid />
+      </Section>
+
+      {/* ───── Hire a freelancer ───── */}
+      <Section>
+        <SectionHead kicker="Prefer a freelancer?" title="Work directly with an expert – no agency markup" intro="Hire me as your dedicated SEO freelancer or freelance web developer in Pune and talk to the person doing the work." center />
+        <div className="grid cols-2">
+          {(["seo-freelancer-in-pune", "web-development-freelancer-in-pune"].map(getService).filter(Boolean) as Service[]).map((s, i) => (
+            <Link href={`/${s.slug}`} className="card card-link spot reveal" key={s.slug} style={{ ["--i" as string]: i } as React.CSSProperties}>
+              <span className={`icon-tile ${tone(i)}`}><Icon name={s.icon} /></span>
+              <h3>{s.name}</h3>
+              <p>{s.blurb}</p>
+              <span className="card-more">Hire a freelancer <Icon name="arrow" size={16} /></span>
+              <span className="card-corner" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            </Link>
+          ))}
+        </div>
       </Section>
 
       {/* ───── About ───── */}

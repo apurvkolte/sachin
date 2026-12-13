@@ -111,6 +111,11 @@ export function CardGrid({ items, cols = 3, variant = "grid" }: { items: Item[];
           <span className={`icon-tile ${tone(i)}`}>{it.icon ? <Icon name={it.icon} /> : String(i + 1).padStart(2, "0")}</span>
           <h3>{it.title}</h3>
           <p><RichText text={it.text} /></p>
+          {it.points && (
+            <ul className="card-points">
+              {it.points.map((pt) => <li key={pt}><Icon name="check" size={14} strokeWidth={3} />{pt}</li>)}
+            </ul>
+          )}
         </article>
       ))}
     </div>
@@ -158,7 +163,7 @@ export function ProseFeature({ kicker, title, paragraphs, features, image }: { k
 }
 
 /* ───────── Timeline (alternating on desktop, single line on mobile) ───────── */
-export function Steps({ items }: { items: (Item & { points?: string[] })[] }) {
+export function Steps({ items, stepLabel }: { items: (Item & { points?: string[]; label?: string })[]; stepLabel?: string }) {
   return (
     <ol className="timeline reveal">
       <span className="timeline-line" aria-hidden="true"><span className="timeline-fill" /></span>
@@ -166,7 +171,7 @@ export function Steps({ items }: { items: (Item & { points?: string[] })[] }) {
         <li className={`tl-item ${i % 2 ? "right" : "left"}`} key={it.title} style={stagger(i)}>
           <span className="tl-node">{String(i + 1).padStart(2, "0")}</span>
           <div className="tl-card card spot">
-            <span className="tl-step">Step {i + 1}</span>
+            <span className="tl-step">{it.label || (stepLabel ? stepLabel : `Step ${i + 1}`)}</span>
             <h3>{it.title}</h3>
             <p>{it.text}</p>
             {it.points && <ul>{it.points.map((p) => <li key={p}><Icon name="check" size={14} strokeWidth={3} />{p}</li>)}</ul>}
@@ -326,6 +331,79 @@ export function CtaBand({
   );
 }
 
+/* ───────── Profile: text + personal card (facts / contact details) ───────── */
+const LinkedInIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
+);
+
+export function ProfileBlock({ kicker, title, paragraphs, role, facts, showContact }: { kicker?: string; title: string; paragraphs: string[]; role?: string; facts?: { value: string; label: string }[]; showContact?: boolean }) {
+  const contacts = [
+    { icon: "mail" as const, label: "Email", value: SITE.email, href: `mailto:${SITE.email}` },
+    { icon: "phone" as const, label: "Phone", value: SITE.phone, href: SITE.phoneHref },
+    { icon: "globe" as const, label: "Website", value: SITE.url.replace(/^https?:\/\/(www\.)?/, ""), href: SITE.url },
+  ];
+  return (
+    <div className="profile">
+      <div className="prose reveal-left">
+        {kicker && <span className="kicker">{kicker}</span>}
+        <h2>{title}</h2>
+        {paragraphs.map((p, i) => <p key={i}><RichText text={p} /></p>)}
+        <div className="inline-actions">
+          <Button href="/contact-us" arrow>{showContact ? "Send an enquiry" : "Get a free SEO audit"}</Button>
+          <Button href={whatsappLink()} variant="soft"><Icon name="chat" size={18} /> WhatsApp</Button>
+        </div>
+      </div>
+      <aside className="profile-card spot reveal-right">
+        <span className="profile-glow" aria-hidden="true" />
+        <div className="profile-head">
+          <span className="profile-avatar" aria-hidden="true">SL</span>
+          <div>
+            <b>Sachin Londhe</b>
+            <small>{role || "SEO Freelancer in Pune, Maharashtra, India"}</small>
+          </div>
+        </div>
+        {facts && (
+          <div className="profile-facts">
+            {facts.map((f) => <div key={f.label}><b>{f.value}</b><small>{f.label}</small></div>)}
+          </div>
+        )}
+        {showContact && (
+          <ul className="profile-contact">
+            {contacts.map((c) => (
+              <li key={c.label}>
+                <a href={c.href} {...(c.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                  <span className="icon-tile tone-1"><Icon name={c.icon} size={17} /></span>
+                  <span><small>{c.label}</small>{c.value}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a className="btn btn-linkedin" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><LinkedInIcon /> Connect on LinkedIn</a>
+      </aside>
+    </div>
+  );
+}
+
+/* ───────── Achievements: big numbers + supporting cards ───────── */
+export function Achievements({ stats, items, note }: { stats: { value: string; label: string; text: string }[]; items?: Item[]; note?: string }) {
+  return (
+    <>
+      <div className="achieve-stats">
+        {stats.map((s, i) => (
+          <div className="achieve spot reveal" key={s.label} style={stagger(i)}>
+            <b>{s.value}</b>
+            <span>{s.label}</span>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+      {items && <div className="achieve-items"><CardGrid items={items} /></div>}
+      {note && <p className="achieve-note reveal"><Icon name="alert" size={16} /> {note}</p>}
+    </>
+  );
+}
+
 /* ───────── Block renderer ───────── */
 export function BlockRenderer({ block }: { block: Block }) {
   switch (block.type) {
@@ -342,7 +420,7 @@ export function BlockRenderer({ block }: { block: Block }) {
       return (
         <Section alt={block.alt}>
           <SectionHead kicker={block.kicker} title={block.title} intro={block.intro} center />
-          <Steps items={block.items} />
+          <Steps items={block.items} stepLabel={block.stepLabel} />
         </Section>
       );
     case "checks":
@@ -381,6 +459,24 @@ export function BlockRenderer({ block }: { block: Block }) {
       );
     case "roi":
       return <Section alt={block.alt}><RoiCalculator /></Section>;
+    case "profile":
+      return <Section alt={block.alt}><ProfileBlock {...block} /></Section>;
+    case "achievements":
+      return (
+        <Section alt={block.alt}>
+          <SectionHead kicker={block.kicker} title={block.title} intro={block.intro} center />
+          <Achievements stats={block.stats} items={block.items} note={block.note} />
+        </Section>
+      );
+    case "cta":
+      return <CtaBand title={block.title} text={block.text} />;
+    case "compare":
+      return (
+        <Section alt={block.alt}>
+          <SectionHead kicker={block.kicker} title={block.title} intro={block.intro} center />
+          <Comparison rows={block.rows} them={block.themLabel} us={block.usLabel} />
+        </Section>
+      );
     case "testimonials":
       return <Testimonials alt={block.alt} />;
   }

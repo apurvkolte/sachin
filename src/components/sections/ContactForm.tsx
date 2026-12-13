@@ -1,93 +1,141 @@
 "use client";
 /**
- * Enquiry form with client-side validation.
- * Works on any host with no backend: sends the enquiry to WhatsApp (or email as a fallback).
- * To deliver by email instead, replace `submit` with a fetch() to Formspree / Web3Forms / an API route.
+ * Enquiry form → POST /api/contact (Nodemailer).
+ *  - Same validation as the server (lib/contact.ts)
+ *  - Sending / success / error states
+ *  - Hidden honeypot field for spam bots
+ *  - WhatsApp as an instant alternative
  */
 import { useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { usePathname } from "next/navigation";
+import { Loader2, CheckCircle2, AlertCircle, Send } from "lucide-react";
 import { SERVICES } from "@/data/services";
 import { SITE, whatsappLink } from "@/data/site";
+import { cleanPayload, validateContact, type ContactErrors } from "@/lib/contact";
 import { Icon } from "@/components/ui/Icon";
 
-type Errors = Partial<Record<"name" | "phone" | "email", string>>;
+type Status = "idle" | "sending" | "success" | "error";
 
-export function ContactForm() {
-  const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState(false);
+export function ContactForm({ defaultService }: { defaultService?: string }) {
+  const pathname = usePathname();
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const [serverMsg, setServerMsg] = useState("");
+  const [sentName, setSentName] = useState("");
 
-  function buildMessage(d: FormData) {
-    return [
-      "New enquiry from website",
-      `Name: ${d.get("name")}`,
-      `Phone: ${d.get("phone")}`,
-      d.get("email") ? `Email: ${d.get("email")}` : "",
-      d.get("website") ? `Website: ${d.get("website")}` : "",
-      `Service: ${d.get("service")}`,
-      d.get("message") ? `Message: ${d.get("message")}` : "",
-    ].filter(Boolean).join("\n");
-  }
-
-  function validate(d: FormData): Errors {
-    const e: Errors = {};
-    if (!String(d.get("name") || "").trim()) e.name = "Please enter your name";
-    const phone = String(d.get("phone") || "").replace(/[\s-]/g, "");
-    if (!/^(\+?91)?[6-9]\d{9}$/.test(phone)) e.phone = "Enter a valid 10-digit mobile number";
-    const email = String(d.get("email") || "");
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Enter a valid email address";
-    return e;
-  }
-
-  function submit(e: FormEvent<HTMLFormElement>, via: "whatsapp" | "email") {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = (e.currentTarget as HTMLElement).closest("form") as HTMLFormElement;
-    const d = new FormData(form);
-    const errs = validate(d);
+    const form = e.currentTarget;
+    const raw = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const data = cleanPayload({ ...raw, page: pathname });
+
+    const errs = validateContact(data);
     setErrors(errs);
-    if (Object.keys(errs).length) return;
-    const msg = buildMessage(d);
-    if (via === "whatsapp") window.open(whatsappLink(msg), "_blank", "noopener");
-    else window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent("Website enquiry")}&body=${encodeURIComponent(msg)}`;
-    setSent(true);
+    if (Object.keys(errs).length) {
+      // focus the first invalid field
+      const first = Object.keys(errs)[0];
+      (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+      return;
+    }
+
+    setStatus("sending");
+    setServerMsg("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) {
+        if (json.errors) setErrors(json.errors);
+        throw new Error(json.error || "Something went wrong. Please try again.");
+      }
+      setSentName(data.name.split(" ")[0]);
+      setStatus("success");
+      form.reset();
+    } catch (err) {
+      setStatus("error");
+      setServerMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
   }
+
+  if (status === "success") {
+    return (
+      <div className="contact-form form-done" role="status" aria-live="polite">
+        <span className="done-icon"><CheckCircle2 size={40} /></span>
+        <h2>Thank you, {sentName}!</h2>
+        <p className="muted">
+          Your enquiry has been sent. We&apos;ll get back to you within one working day. If you added your email, a confirmation is on its way to your inbox.
+        </p>
+        <div className="form-actions center">
+          <a className="btn btn-primary" href={whatsappLink("Hi Sachin, I just sent an enquiry on your website.")} target="_blank" rel="noopener noreferrer">
+            <Icon name="chat" size={18} /> Chat on WhatsApp
+          </a>
+          <button type="button" className="btn btn-soft" onClick={() => setStatus("idle")}>Send another enquiry</button>
+        </div>
+      </div>
+    );
+  }
+
+  const sending = status === "sending";
 
   return (
-    <form className="contact-form" noValidate onSubmit={(e) => submit(e, "whatsapp")}>
+    <form className="contact-form" noValidate onSubmit={onSubmit} aria-busy={sending}>
       <h2>Request a free consultation</h2>
       <p className="muted">Tell us a little about your business – we usually reply within one working day.</p>
+
+      {/* Honeypot: hidden from people, bots fill it in */}
+      <div className="hp" aria-hidden="true">
+        <label>Company <input name="company" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+
       <div className="form-row">
-        <Field label="Name *" name="name" autoComplete="name" error={errors.name} />
-        <Field label="Mobile number *" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
+        <Field label="Name *" name="name" autoComplete="name" error={errors.name} disabled={sending} />
+        <Field label="Mobile number *" name="phone" type="tel" inputMode="tel" autoComplete="tel" error={errors.phone} disabled={sending} />
       </div>
       <div className="form-row">
-        <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
-        <Field label="Website (if any)" name="website" type="url" placeholder="https://" />
+        <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} disabled={sending} placeholder="For your confirmation email" />
+        <Field label="Website (if any)" name="website" type="text" inputMode="url" placeholder="yourbusiness.com" error={errors.website} disabled={sending} />
       </div>
       <label className="field">
         <span>Service you need</span>
-        <select name="service" defaultValue={SERVICES[0].name}>
+        <select name="service" defaultValue={defaultService || SERVICES[0].name} disabled={sending}>
           {SERVICES.map((s) => <option key={s.slug}>{s.name}</option>)}
           <option>Not sure yet</option>
         </select>
       </label>
       <label className="field">
         <span>Tell us about your project</span>
-        <textarea name="message" rows={4} placeholder="Your goals, current website, timeline…" />
+        <textarea name="message" rows={4} maxLength={3000} placeholder="Your goals, current website, timeline…" disabled={sending} />
       </label>
+
+      {status === "error" && (
+        <p className="form-error" role="alert"><AlertCircle size={18} /> {serverMsg}</p>
+      )}
+
       <div className="form-actions">
-        <button type="submit" className="btn btn-primary">Send on WhatsApp <Icon name="arrow" size={18} /></button>
-        <button type="button" className="btn btn-outline" onClick={(e) => submit(e as unknown as FormEvent<HTMLFormElement>, "email")}>Send by email</button>
+        <button type="submit" className="btn btn-primary" disabled={sending}>
+          {sending ? <><Loader2 size={18} className="spin" /> Sending…</> : <><Send size={18} /> Send enquiry</>}
+        </button>
+        <a className="btn btn-soft" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+          <Icon name="chat" size={18} /> WhatsApp instead
+        </a>
       </div>
-      {sent && <p className="form-success" role="status"><Icon name="check" size={18} /> Thanks! Your message is ready to send – we'll get back to you shortly.</p>}
+      <small className="form-note">
+        Prefer to talk? Call <a href={SITE.phoneHref}>{SITE.phone}</a>. Your details are only used to reply to your enquiry.
+      </small>
     </form>
   );
 }
 
 function Field({ label, error, ...input }: { label: string; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const id = `f-${input.name}`;
   return (
-    <label className={`field ${error ? "has-error" : ""}`}>
+    <label className={`field ${error ? "has-error" : ""}`} htmlFor={id}>
       <span>{label}</span>
-      <input {...input} aria-invalid={!!error} />
-      {error && <small className="field-error">{error}</small>}
+      <input id={id} {...input} aria-invalid={!!error} aria-describedby={error ? `${id}-err` : undefined} />
+      {error && <small className="field-error" id={`${id}-err`}>{error}</small>}
     </label>
   );
 }

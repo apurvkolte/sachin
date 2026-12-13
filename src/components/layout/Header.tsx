@@ -18,8 +18,8 @@ import { Logo } from "./Logo";
 import { ModeToggle, ThemePanel } from "./ThemeControls";
 
 const GROUPS = [
-  { title: "SEO Services", items: SERVICES.slice(0, 6) },
-  { title: "Web & Content", items: SERVICES.slice(6) },
+  { title: "SEO Services", items: SERVICES.filter((s) => s.group === "seo") },
+  { title: "Web & Content", items: SERVICES.filter((s) => s.group === "web") },
 ];
 
 export function Header() {

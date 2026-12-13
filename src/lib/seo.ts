@@ -41,6 +41,8 @@ export function businessSchema() {
     email: SITE.email,
     description: SITE.description,
     priceRange: "₹₹",
+    sameAs: [SITE.linkedin],
+    founder: { "@id": `${SITE.url}/#sachin-londhe` },
     address: {
       "@type": "PostalAddress",
       streetAddress: SITE.address.street,
@@ -58,6 +60,30 @@ export function businessSchema() {
     areaServed: [
       { "@type": "City", name: "Pune" },
       { "@type": "City", name: "Pimpri-Chinchwad" },
+    ],
+  };
+}
+
+/** Sachin Londhe as a person – helps Google connect the name, the business and LinkedIn. */
+export function personSchema(path: string) {
+  return {
+    "@type": "Person",
+    "@id": `${SITE.url}/#sachin-londhe`,
+    name: "Sachin Londhe",
+    jobTitle: "SEO Freelancer",
+    url: absoluteUrl(path),
+    email: `mailto:${SITE.email}`,
+    telephone: SITE.phone,
+    sameAs: [SITE.linkedin],
+    worksFor: { "@id": BUSINESS_ID },
+    address: { "@type": "PostalAddress", addressLocality: "Pune", addressRegion: SITE.address.region, addressCountry: SITE.address.country },
+    alumniOf: [
+      { "@type": "CollegeOrUniversity", name: "Savitribai Phule Pune University" },
+      { "@type": "EducationalOrganization", name: "PIIDM, Pune" },
+    ],
+    knowsAbout: [
+      "Search Engine Optimization", "Technical SEO", "On-Page SEO", "Off-Page SEO", "Local SEO", "International SEO",
+      "AI SEO", "Answer Engine Optimization", "Generative Engine Optimization", "Google Business Profile", "Google Ads",
     ],
   };
 }

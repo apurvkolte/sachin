@@ -24,7 +24,8 @@ export const SITE = {
   /** TODO: confirm with client */
   hours: "Mon – Sat, 10:00 AM – 7:00 PM",
   openingHours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "10:00", closes: "19:00" },
-  yearsExperience: 5,
+  yearsExperience: 7,
+  linkedin: "https://www.linkedin.com/in/sachin-londhe24/",
 } as const;
 
 export const ADDRESS_LINE = `${SITE.address.street}, ${SITE.address.locality}, ${SITE.address.city}, ${SITE.address.region} ${SITE.address.postalCode}`;

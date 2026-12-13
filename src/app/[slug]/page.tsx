@@ -1,12 +1,12 @@
 /**
- * Dynamic service landing pages: /seo-services-pune, /local-seo-services-pune, …
+ * Dynamic service landing pages: /seo-services-in-pune, /local-seo-services-in-pune, …
  * All pages are pre-rendered at build time from data/services.ts (SSG).
  */
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BlockRenderer, CtaBand, FaqList, PageHero, RelatedServices } from "@/components/sections/blocks";
 import { SERVICES, getService } from "@/data/services";
-import { breadcrumbSchema, buildMetadata, businessSchema, faqSchema, serviceSchema, webPageSchema } from "@/lib/seo";
+import { breadcrumbSchema, buildMetadata, businessSchema, faqSchema, personSchema, serviceSchema, webPageSchema } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -38,6 +38,7 @@ export default async function ServicePage({ params }: Props) {
           breadcrumbSchema([{ name: "Home", path: "/" }, { name: s.name, path }]),
           serviceSchema({ name: s.h1, serviceType: s.schemaServiceType, path, description: s.metaDescription, areaServed: s.areaServed }),
           faqSchema(s.faqs),
+          ...(s.person ? [personSchema(path)] : []),
         ]}
       />
       <PageHero crumb={s.name} kicker={s.kicker} title={s.h1} lead={s.lead} image={s.image} imageAlt={s.imageAlt} highlights={s.highlights} />
